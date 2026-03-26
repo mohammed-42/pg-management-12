@@ -239,13 +239,16 @@ const TenantDashboard = ({ user: initialUser, onLogout }) => {
   }, []);
 
   const fetchRooms = useCallback(async () => {
-    try {
-      const res = await axios.get(`${config.API_URL}/rooms`, {
-        headers: { Authorization: `Bearer ${getToken()}` }
-      });
-      dispatch({ type: 'SET_ROOMS', payload: res.data.rooms });
-    } catch (err) { console.error('Failed to load rooms', err); }
-  }, []);
+  try {
+    const res = await axios.get(`${config.API_URL}/rooms`, {
+      headers: { Authorization: `Bearer ${getToken()}` }
+    });
+
+    console.log("ROOMS DATA 👉", res.data.rooms);  // ✅ HERE
+
+    dispatch({ type: 'SET_ROOMS', payload: res.data.rooms });
+  } catch (err) { console.error('Failed to load rooms', err); }
+}, []);
 
   const fetchMoveOutStatus = useCallback(async () => {
     try {
@@ -444,11 +447,15 @@ const TenantDashboard = ({ user: initialUser, onLogout }) => {
 
   const computeOverview = () => {
     const totalBeds = state.rooms.reduce((sum, r) => sum + (r.capacity || 0), 0);
-    const occupiedBeds = state.rooms.reduce((sum, r) => sum + (r.occupied || 0), 0);
+const occupiedBeds = state.rooms.reduce(
+  (sum, r) => sum + (Array.isArray(r.tenants) ? r.tenants.length : 0),
+  0
+);
     const vacantBeds = totalBeds - occupiedBeds;
     const availableRooms = state.rooms.filter(r => (r.status === 'available') || ((r.capacity || 0) > (r.occupied || 0))).length;
-    const occupiedRooms = state.rooms.filter(r => (r.occupied || 0) > 0 || r.status === 'occupied').length;
-    return { totalBeds, vacantBeds, availableRooms, occupiedRooms };
+const occupiedRooms = state.rooms.filter(
+  r => Array.isArray(r.tenants) && r.tenants.length > 0
+).length;    return { totalBeds, vacantBeds, availableRooms, occupiedRooms };
   };
 
   const currentMonthPaid = () => {

@@ -784,7 +784,9 @@ const AdminDashboard = ({ user, onLogout }) => {
   };
 
   const handleLogout = () => {
-    onLogout();
+    localStorage.removeItem('token');
+    window.location.href='/login';
+    
   };
 
   const handleMoveOutUser = async (userId, userName) => {
@@ -1088,6 +1090,7 @@ const AdminDashboard = ({ user, onLogout }) => {
               <polyline points="16 17 21 12 16 7"></polyline>
               <line x1="21" y1="12" x2="9" y2="12"></line>
             </svg>
+            {!slidebarMinimized && <span>Logout</span>}
           </button>
         </div>
       </aside>
